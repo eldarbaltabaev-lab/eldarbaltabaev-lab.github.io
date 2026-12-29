@@ -7,11 +7,12 @@
 <meta name="description" content="Генерация меню, подсчёт заявок и проверка отчётов по питанию в одном месте.">
 <script src="common/suite.js"></script>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <suite-bar></suite-bar>
 <main>
+  <p class="hello" id="hello"></p>
   <h1>Главная</h1>
   <p class="lead">Все рабочие сайты в одном месте. Нажмите на карточку или на вкладку сверху.</p>
   <div class="cards">
@@ -38,5 +39,10 @@
     </section>
   </div>
 </main>
+<script>
+/* приветствие по времени суток и сегодняшняя дата */
+(() => { const d = new Date(), h = d.getHours(), t = d.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+  document.getElementById('hello').textContent = (h < 5 ? 'Доброй ночи' : h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер') + '! Сегодня ' + t; })();
+</script>
 </body>
 </html>
