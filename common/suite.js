@@ -8,15 +8,16 @@
      theme       — light | dark (этим ключом уже пользовались меню и проверка)
      site-theme  — то же самое для сайта заявок
      suite-fx    — off, если эффекты выключены кнопкой в списке стилей
+   Иконка вкладки тоже меняется вместе со стилем: icon(), картинки в common/icons.
    Картинки и эффекты стилей лежат отдельно, в fx.js. Он грузится после страницы: без него сайты работают так же.
    Цвета стилей — переменные --s-*; каждый сайт раскладывает их по своим переменным в своём файле suite.css. */
 (() => {
   'use strict';
   const SITES = [
     { path: '/', name: 'Главная', short: 'Главная', icon: '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4Z"/>' },
-    { path: '/gen_menu_kerege/', name: 'Генерация Меню', short: 'Меню', icon: '<path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-3 2-3 8 0 9v9"/>' },
-    { path: '/camp_turan/', name: 'Подсчёт заявок на питание', short: 'Заявки', icon: '<circle cx="9" cy="8" r="3.400"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M16 5a3.400 3.400 0 0 1 0 6.400M18 15c2 1 3 2.600 3 5"/>' },
-    { path: '/meals/', name: 'Проверка отчётов по питанию', short: 'Проверка', icon: '<path d="M6 3h9l4 4v14H6Z"/><path d="m9 13 2.500 2.500L16 11"/>' }
+    { path: '/gen_menu_kerege/', name: 'Генерация Меню', short: 'Меню', tab: 'menu', icon: '<path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-3 2-3 8 0 9v9"/>' },
+    { path: '/camp_turan/', name: 'Подсчёт заявок на питание', short: 'Заявки', tab: 'count', icon: '<circle cx="9" cy="8" r="3.400"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M16 5a3.400 3.400 0 0 1 0 6.400M18 15c2 1 3 2.600 3 5"/>' },
+    { path: '/meals/', name: 'Проверка отчётов по питанию', short: 'Проверка', tab: 'check', icon: '<path d="M6 3h9l4 4v14H6Z"/><path d="m9 13 2.500 2.500L16 11"/>' }
   ];
   const STYLES = [
     { id: 'strict', name: 'Строгий', note: 'Чертёж: сетка, линейка и штамп', sw: ['#ffffff', '#1b55b0', '#14233a'], font: 'IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600' },
@@ -84,6 +85,19 @@
     (document.head || root).appendChild(l);
   }
 
+  /* ---------- иконка вкладки: своя у каждого сайта и у каждого стиля ----------
+     Картинки лежат в common/icons: сайт-стиль-размер.png. На «Главной» это домик в цвете стиля.
+     Иконка, записанная в самой странице, остаётся запасной: она видна, только если этот файл не загрузился. */
+  const HERE = SITES.slice(1).find(s => location.pathname.startsWith(s.path)) || SITES[0], BASE = new URL('icons/', document.currentScript.src).href, HOUSE = { strict: '#1d5fd0', sea: '#13676e', aurora: '#6d3be0' };
+  let shown = '';
+  function icon(style) {
+    if (shown === style) return; shown = style;
+    document.querySelectorAll('link[rel~=icon],link[rel=apple-touch-icon]').forEach(l => l.remove());      // новые теги, а не новый адрес: так вкладку обновляет любой браузер
+    const add = (rel, href, sizes) => { const l = document.createElement('link'); l.rel = rel; l.href = href; if (sizes) l.setAttribute('sizes', sizes); (document.head || root).appendChild(l); };
+    if (!HERE.tab) { add('icon', 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="${HOUSE[style]}"/><path d="M7 15.500 16 8l9 7.500V25h-6v-6h-6v6H7Z" fill="none" stroke="#fff" stroke-width="2.200" stroke-linejoin="round"/></svg>`)); return; }
+    [16, 32, 192].forEach(n => add('icon', `${BASE}${HERE.tab}-${style}-${n}.png`, n + 'x' + n)); add('apple-touch-icon', `${BASE}${HERE.tab}-${style}-180.png`);
+  }
+
   /* ---------- состояние ---------- */
   const S = window.SUITE = {
     styles: STYLES, sites: SITES, style: readStyle(), theme: readTheme(),
@@ -97,7 +111,7 @@
     S.style = style; S.theme = theme;
     if (root.dataset.s !== style) root.dataset.s = style;
     if (root.dataset.theme !== theme) root.dataset.theme = theme;
-    font(style);
+    font(style); icon(style);
     document.dispatchEvent(new CustomEvent('suite:change', { detail: { style, theme } }));
   }
   /* мягкий переход между сайтами: верхняя строка стоит на месте, страница под ней сменяется плавно.
@@ -149,8 +163,7 @@
       if (this.shadowRoot) return;
       const r = this.attachShadow({ mode: 'open' }), $ = q => r.querySelector(q);
       r.innerHTML = BAR;
-      const here = SITES.slice(1).find(s => location.pathname.startsWith(s.path)) || SITES[0];
-      r.querySelectorAll('nav a')[SITES.indexOf(here)].setAttribute('aria-current', 'page');
+      r.querySelectorAll('nav a')[SITES.indexOf(HERE)].setAttribute('aria-current', 'page');
       const st = $('.st'), th = $('.th'), pop = $('.pop');
       const open = on => { pop.hidden = !on; st.setAttribute('aria-expanded', on); };
       const paint = () => {
