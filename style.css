@@ -25,3 +25,8 @@ li a::after{content:"→";color:var(--s-mu,#5A6A80)}li a:hover,li a:hover::after
 .card:hover .pic svg>:nth-child(1){transform:rotate(-3deg)}.card:hover .pic svg>:nth-child(2){transform:rotate(3deg)}.card:hover .pic svg>:nth-child(n+3){transform:translateY(-5px)}
 @media(max-width:900px){.cards{grid-template-columns:minmax(0,1fr)}main{padding-inline:16px}.pic{height:140px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* состояние дня (day.js): точка и строка под описанием */
+.card .st{position:relative;padding-left:20px;font-size:15px;line-height:1.45;color:var(--s-ink,#1A2433)}
+.st::before{content:"";position:absolute;left:0;top:.42em;width:10px;height:10px;border-radius:50%;background:var(--s-ok,#15733a)}
+.st[data-ok=no]{color:var(--s-mu,#5A6A80)}.st[data-ok=no]::before{background:none;box-shadow:inset 0 0 0 2px var(--s-bd2,#9fb2cc)}
+.st[data-ok=warn]::before{background:var(--s-wr,#8f5300)}

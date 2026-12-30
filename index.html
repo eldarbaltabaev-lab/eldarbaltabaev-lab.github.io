@@ -7,7 +7,7 @@
 <meta name="description" content="Генерация меню, подсчёт заявок и проверка отчётов по питанию в одном месте.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <script src="common/suite.js"></script>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <suite-bar></suite-bar>
@@ -20,6 +20,7 @@
       <a class="pic" href="/gen_menu_kerege/" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 360 190"><rect class="p" x="62" y="42" width="78" height="112" rx="6"/><rect class="p" x="220" y="42" width="78" height="112" rx="6"/><rect class="p" x="134" y="26" width="92" height="136" rx="6"/><rect class="s" x="134" y="26" width="92" height="24" rx="6"/><path d="M74 62h48M74 75h40M74 88h30M74 101h48M74 114h40M74 127h30M238 62h48M238 75h40M238 88h30M238 101h48M238 114h40M238 127h30M148 68h64M148 81h55M148 94h46M148 107h64M148 120h55M148 133h46M148 146h64"/></svg></a>
       <h2>Генерация Меню</h2>
       <p>Меню на неделю на трёх языках: файлы Word и картинки для экрана.</p>
+      <p class="st" data-day="menu" hidden></p>
       <ul><li><a href="/gen_menu_kerege/">Меню на неделю</a></li><li><a href="/gen_menu_kerege/#slovar">Словарь переводов</a></li><li><a href="/gen_menu_kerege/#spravka">Справка</a></li></ul>
       <a class="go" href="/gen_menu_kerege/">Открыть меню</a>
     </section>
@@ -27,6 +28,7 @@
       <a class="pic" href="/camp_turan/" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 360 190"><rect class="p" x="78" y="64" width="40" height="96" rx="5"/><rect class="p" x="132" y="92" width="40" height="68" rx="5"/><rect class="s" x="186" y="48" width="40" height="112" rx="5"/><rect class="p" x="240" y="110" width="40" height="50" rx="5"/><circle class="p" cx="98" cy="44" r="9"/><circle class="p" cx="152" cy="72" r="9"/><circle class="p" cx="206" cy="28" r="9"/><circle class="p" cx="260" cy="90" r="9"/><path d="M60 160h240"/></svg></a>
       <h2>Подсчёт заявок на питание</h2>
       <p>Сколько людей кормить по локациям: день, ночь и ланчбоксы.</p>
+      <p class="st" data-day="count" hidden></p>
       <ul><li><a href="/camp_turan/">Подсчёт</a></li><li><a href="/camp_turan/page3.html">Для WFM</a></li><li><a href="/camp_turan/page4.html">Турникет</a></li></ul>
       <a class="go" href="/camp_turan/">Открыть заявки</a>
     </section>
@@ -44,5 +46,6 @@
 (() => { const d = new Date(), h = d.getHours(), t = d.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
   document.getElementById('hello').textContent = (h < 5 ? 'Доброй ночи' : h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер') + '! Сегодня ' + t; })();
 </script>
+<script src="day.js?v=1"></script>
 </body>
 </html>

@@ -1,0 +1,46 @@
+name: Автотесты
+
+# Все сайты вместе на вымышленных данных: переходы, стили, иконки, состояние дня. Вместо серверов — подставные.
+# Остальные сайты скачиваются рядом: та же ветка, если она есть, иначе main; «Проверка отчётов» всегда из main.
+on:
+  push:
+    branches: [main, 'claude/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [suite, icons, day]
+    defaults:
+      run:
+        working-directory: eldarbaltabaev-lab.github.io
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: eldarbaltabaev-lab.github.io
+      - name: Остальные сайты рядом
+        working-directory: .
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          U=https://github.com/${{ github.repository_owner }}
+          for r in gen_menu_kerege camp_turan; do
+            git clone -q --depth 1 --branch "$BRANCH" $U/$r 2>/dev/null || git clone -q --depth 1 $U/$r
+          done
+          git clone -q --depth 1 $U/meals
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/day.test.js
+      - name: Браузер
+        working-directory: .
+        run: npm install --no-save --no-audit --no-fund playwright@1 && npx playwright install --with-deps chromium
+      - run: node tests/${{ matrix.suite }}.e2e.js
