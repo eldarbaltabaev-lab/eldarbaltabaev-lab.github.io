@@ -1,5 +1,5 @@
 /* Общее для браузерных проверок всех сайтов: сервер, вымышленные файлы, подставной Firebase. Данные вымышленные.
-   Сайты лежат рядом, папка к папке, как на рабочем адресе: «Главная» — в корне, остальные — в /gen_menu_kerege/, /camp_turan/, /meals/.
+   Сайты лежат рядом, папка к папке, как на рабочем адресе: «Главная» — в корне, остальные — в /gen_menu_kerege/, /camp_turan/, /meals/, /sverka_report/.
    Его берут и проверки «Генерации Меню» и «Подсчёта заявок»: ../../eldarbaltabaev-lab.github.io/tests/lib.js */
 const http = require('http'),
   fs = require('fs'),
@@ -13,9 +13,10 @@ const NEW = {
   '/gen_menu_kerege/': H + 'gen_menu_kerege/',
   '/camp_turan/': H + 'camp_turan/',
   '/meals/': H + 'meals/',
+  '/sverka_report/': H + 'sverka_report/',
   '/': H + 'eldarbaltabaev-lab.github.io/',
 };
-const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png' };
+const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
 exports.serve = (map) =>
   new Promise((ok) => {
     const s = http

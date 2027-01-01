@@ -1,8 +1,9 @@
-/* day.js — состояние дня в карточках «Главной»: загружены ли заявки, скачано ли меню.
+/* day.js — состояние дня в карточках «Главной»: загружены ли заявки, скачано ли меню, когда сверяли Report.
    Отметки оставляют сами сайты в памяти браузера (адрес у всех один): в них только числа и даты, без имён.
      suite-day-count — «Подсчёт заявок»: { ts, files, errors, day, night, lbx, missing, repeats }   (markDay() в script.js)
      suite-day-menu  — «Генерация Меню»: [{ from, to, week, ts, whole: ['Word', 'JPEG'] }]           (markWeek() в dict.js)
-   Видно только то, что сделано на этом компьютере. Правила — DAY.count() и DAY.menu(), проверка: node tests/day.test.js */
+     suite-day-sverka — «Сверка Report»: { ts, days, lost, n }   дней сверено, людей пропало, пропаж всего   (markDay() в app.js)
+   Видно только то, что сделано на этом компьютере. Правила — count(), menu() и sverka(), проверка: node tests/day.test.js */
 (function (root) {
   'use strict';
   const pl = (n, a, b, c) => { const x = n % 10, y = n % 100; return x === 1 && y !== 11 ? a : x >= 2 && x <= 4 && (y < 10 || y >= 20) ? b : c; };
@@ -26,7 +27,12 @@
     if (ru(cur.to) - today <= DAY * 1.5) { const next = at(ru(cur.to) + DAY); return next ? { ok: 'yes', text: `Меню на следующую неделю скачано: ${what(next)}.` } : { ok: 'warn', text: `Меню с ${date(ru(cur.to) + DAY)} ещё не скачано.` }; }
     return { ok: 'yes', text: `Меню по ${date(ru(cur.to))} скачано: ${what(cur)}.` };
   }
-  const api = { count, menu };
+  function sverka(m, now) {
+    if (!m || !(m.ts > 0) || !(m.days > 0)) return null;
+    const when = noon(m.ts) === noon(now) ? `Сегодня в ${time(m.ts)}` : date(m.ts)[0].toUpperCase() + date(m.ts).slice(1), d = `${num(m.days)} ${pl(m.days, 'день', 'дня', 'дней')}`;
+    return m.lost > 0 ? { ok: 'warn', text: `${when}: сверено ${d}, ${pl(m.lost, 'пропал', 'пропали', 'пропало')} ${num(m.lost)} ${pl(m.lost, 'человек', 'человека', 'человек')}.` } : { ok: 'yes', text: `${when}: сверено ${d}, никто не пропал.` };
+  }
+  const api = { count, menu, sverka };
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
 
   const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };

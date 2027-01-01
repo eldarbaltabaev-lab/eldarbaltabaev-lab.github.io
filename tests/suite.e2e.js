@@ -28,17 +28,18 @@ const t = L.score('общий стиль и переходы');
       await bar('.pop [data-s=sea]').click();
       await bar('.th').click();
       t('Море, тёмная', String(await st(p)) === 'sea,dark', await st(p));
-      for (const [n, path, title] of [
+      for (const [n, path, title, h1 = title] of [
         ['Генерация Меню', '/gen_menu_kerege/', 'Генерация Меню'],
         ['Подсчёт заявок на питание', '/camp_turan/', 'Подсчёт заявок на питание'],
         ['Проверка отчётов по питанию', '/meals/', 'Проверка отчётов по питанию'],
+        ['Сверка Report', '/sverka_report/', 'Сверка Report: кто пропал из выгрузки', 'Кто пропал из выгрузки'],
         ['Главная', '/', 'Главная'],
       ]) {
         await bar(`nav a[title="${n}"]`).click();
         await p.waitForURL(U + path);
         await p.waitForTimeout(400);
         t('стиль сохранился: ' + n, String(await st(p)) === 'sea,dark', await st(p));
-        t('название: ' + n, (await p.title()) === title && (await p.textContent('h1')).trim() === title, [await p.title(), await p.textContent('h1')]);
+        t('название: ' + n, (await p.title()) === title && (await p.textContent('h1')).trim() === h1, [await p.title(), await p.textContent('h1')]);
         t('отмечена вкладка ' + n, (await bar('nav a[aria-current]').getAttribute('title')) === n);
       }
       t('вкладка браузера одна', c.pages().length === 1);
@@ -186,8 +187,82 @@ const t = L.score('общий стиль и переходы');
       await p.waitForTimeout(300);
       t('запас: проверка, форма входа', await p.isVisible('#lgf'));
       await p.goto(U + '/');
-      t('запас: главная с карточками', (await p.$$('.card')).length === 3);
+      t('запас: главная с карточками', (await p.$$('.card')).length === 4);
+      await p.goto(U + '/sverka_report/');
+      t('запас: сверка в своём виде, кнопка темы на месте', (await p.isVisible('#theme')) && (await p.evaluate(() => getComputedStyle(document.querySelector('.hero')).backgroundColor)) === 'rgb(10, 44, 35)');
       t('ошибок JS нет (запас)', !c.er.length, c.er);
+      await c.close();
+    })(),
+    (async () => {
+      // 4. «Сверка Report» под общей шапкой: стили, отклик на «Главной», ничего не уходит наружу
+      const c = await L.ctx(b, { reducedMotion: 'no-preference' }),
+        p = await c.newPage(),
+        F = require(L.ROOT + 'sverka_report/tests/fake.js'),
+        M = F.month(5, { 2: ['Aidar Testov'], 4: ['Aidar Testov', 'Petr Obrazcov'] }),
+        out = [];
+      p.on('request', (r) => !r.url().startsWith(U) && !/^(data|blob):/.test(r.url()) && out.push(r.url()));
+      const idle = () => p.waitForFunction(() => !document.querySelector('[data-pick]').disabled),
+        look = () =>
+          p.evaluate(() => {
+            const v = (q, k) => getComputedStyle(document.querySelector(q))[k];
+            return { bg: v('body', 'backgroundColor') + v('body', 'backgroundImage').slice(0, 60), btn: v('.b.main', 'backgroundImage') + v('.b.main', 'backgroundColor'), font: v('body', 'fontFamily'), ray: getComputedStyle(document.querySelector('.hero')).getPropertyValue('--sc-line').trim() };
+          });
+      await p.goto(U + '/sverka_report/#lyudi');
+      t('сверка: своя кнопка темы скрыта, горизонт картинки задан', !(await p.isVisible('#theme')) && /px/.test(await p.evaluate(() => document.documentElement.style.getPropertyValue('--scene-y'))));
+      const seen = [];
+      for (const [s, ray] of [['strict', 'ruler'], ['sea', 'wave'], ['aurora', 'aurora']]) {
+        for (const th of ['light', 'dark']) {
+          await p.evaluate(([s, th]) => (SUITE.setStyle(s), SUITE.setTheme(th)), [s, th]);
+          const l = await look();
+          t(`сверка: луч «${ray}»`, l.ray === ray, l.ray);
+          seen.push(l.bg + l.btn);
+        }
+      }
+      t('сверка: шесть разных видов', new Set(seen).size === 6, seen);
+      await p.setInputFiles('#f-own', M.ours);
+      await idle();
+      await p.setInputFiles('#f-site', [M.site]);
+      await idle();
+      t('сверка: по ссылке с «Главной» открылось «По людям»', (await p.getAttribute('[data-v=people]', 'aria-pressed')) === 'true');
+      const mem = await p.evaluate(() => JSON.stringify({ ...localStorage }));
+      t('сверка: в памяти браузера нет ни имён, ни файлов', !/Testov|Obrazcov|xlsx|PRIMER/i.test(mem), mem);
+      t('сверка: отметка только из чисел', Object.values(JSON.parse(JSON.parse(mem)['suite-day-sverka'])).every((x) => typeof x === 'number'), mem);
+      // луч дошёл до низа и отдыхает до 2,2 с, поэтому смотрим 2,8 с
+      const moved = () =>
+        p.evaluate(async () => {
+          const c = document.querySelector('#scan'),
+            a = c.toDataURL();
+          for (let i = 0; i < 14; i++) {
+            await new Promise((r) => setTimeout(r, 200));
+            if (c.toDataURL() !== a) return true;
+          }
+          return false;
+        });
+      t('сверка: сканер движется', await moved());
+      await p.evaluate(() => SUITE.setFx(false));
+      await p.waitForTimeout(200);
+      t('сверка: «Эффекты» выключены, сканер стоит', !(await moved()));
+      await p.evaluate(() => SUITE.setFx(true));
+      const [d] = await Promise.all([p.waitForEvent('download'), p.click('#dl')]);
+      t('сверка: Excel скачан', /Пропали из выгрузки/.test(d.suggestedFilename()), d.suggestedFilename());
+      await p.goto(U + '/');
+      const line = await p.innerText('[data-day=sverka]');
+      t('строка в карточке на «Главной»', /^Сегодня в .*: сверено 5 дней, пропали 2 человека\.$/.test(line), line);
+      t('сверка и «Главная»: ни одного запроса наружу', !out.length, out);
+      for (const w of [360, 760, 1000, 1180, 1261, 1920]) {
+        await p.setViewportSize({ width: w, height: 800 });
+        for (const u of ['/', '/sverka_report/']) {
+          await p.goto(U + u);
+          const o = await p.evaluate(() => {
+            const r = document.querySelector('suite-bar').shadowRoot,
+              n = r.querySelectorAll('nav a')[4].getBoundingClientRect(),
+              k = r.querySelector('.ctl').getBoundingClientRect();
+            return [document.documentElement.scrollWidth - innerWidth, n.right <= innerWidth && (n.right <= k.left || n.top >= k.bottom)];
+          });
+          t(`ширина ${w} ${u}: ничего не вылезает`, o[0] <= 0 && o[1], o);
+        }
+      }
+      t('ошибок JS нет (сверка)', !c.er.length, c.er);
       await c.close();
     })(),
   ]);

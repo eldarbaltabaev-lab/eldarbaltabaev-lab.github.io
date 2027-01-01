@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Главная</title>
-<meta name="description" content="Генерация меню, подсчёт заявок и проверка отчётов по питанию в одном месте.">
+<meta name="description" content="Генерация меню, подсчёт заявок, проверка отчётов по питанию и сверка Report в одном месте.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <script src="common/suite.js"></script>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <suite-bar></suite-bar>
@@ -36,8 +36,16 @@
       <a class="pic" href="/meals/" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 360 190"><rect class="p" x="92" y="26" width="150" height="138" rx="6"/><path d="M108 50h70M108 79h70M108 108h52M108 137h70M206 49l6 6 11-12M206 78l6 6 11-12M206 107l6 6 11-12M206 136l6 6 11-12"/><circle class="s" cx="256" cy="138" r="27"/><path class="t" d="m244 138 9 9 16-18"/></svg></a>
       <h2>Проверка отчётов по питанию</h2>
       <p>Замечания за день, сверка с проживанием и сводная за месяц. Вход по паролю.</p>
-      <ul><li><a href="/meals/">Проверка</a></li><li><a href="/meals/#sverka">Сверка</a></li><li><a href="/meals/#svodnaya">Сводная</a></li></ul>
+      <ul><li><a href="/meals/">Проверка</a></li><li><a href="/meals/#sverka">Сверка с проживанием</a></li><li><a href="/meals/#svodnaya">Сводная</a></li></ul>
       <a class="go" href="/meals/">Открыть проверку</a>
+    </section>
+    <section class="card">
+      <a class="pic" href="/sverka_report/" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 360 190"><rect class="p" x="70" y="30" width="92" height="130" rx="6"/><rect class="p" x="198" y="30" width="92" height="130" rx="6"/><path d="M84 52h46M84 74h54M84 96h40M84 118h54M84 140h46M212 52h46M212 74h54M212 118h54M212 140h46"/><path d="M168 52h24M168 74h24M168 118h24M168 140h24" opacity=".45"/><path d="M212 96h52" stroke-dasharray="1 7"/><circle class="s" cx="282" cy="98" r="25"/><path class="t" d="M273 89l18 18M291 89l-18 18"/></svg></a>
+      <h2>Сверка Report</h2>
+      <p>Кто есть в нашем отчёте, но пропал из выгрузки корпоративного сайта.</p>
+      <p class="st" data-day="sverka" hidden></p>
+      <ul><li><a href="/sverka_report/">Пропавшие по дням</a></li><li><a href="/sverka_report/#lyudi">Кто пропадает чаще</a></li><li><a href="/sverka_report/#kompanii">Из каких компаний</a></li></ul>
+      <a class="go" href="/sverka_report/">Открыть сверку</a>
     </section>
   </div>
 </main>
@@ -46,6 +54,6 @@
 (() => { const d = new Date(), h = d.getHours(), t = d.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
   document.getElementById('hello').textContent = (h < 5 ? 'Доброй ночи' : h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер') + '! Сегодня ' + t; })();
 </script>
-<script src="day.js?v=1"></script>
+<script src="day.js?v=2"></script>
 </body>
 </html>

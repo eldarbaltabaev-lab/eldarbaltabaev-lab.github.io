@@ -32,7 +32,7 @@ jobs:
           BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
           U=https://github.com/${{ github.repository_owner }}
-          for r in gen_menu_kerege camp_turan; do
+          for r in gen_menu_kerege camp_turan sverka_report; do
             git clone -q --depth 1 --branch "$BRANCH" $U/$r 2>/dev/null || git clone -q --depth 1 $U/$r
           done
           git clone -q --depth 1 $U/meals

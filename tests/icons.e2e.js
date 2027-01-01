@@ -11,6 +11,7 @@ const P = {
     '/camp_turan/page3.html': 'count',
     '/camp_turan/page4.html': 'count',
     '/meals/': 'check',
+    '/sverka_report/': 'sverka',
   },
   ST = ['strict', 'sea', 'aurora'];
 (async () => {
@@ -98,6 +99,10 @@ const P = {
     if (!s) continue;
     await e.goto(O + u, { waitUntil: 'domcontentloaded' });
     const l = await links(e);
+    if (s === 'sverka') {
+      is(l.length === 1 && l[0].href.endsWith('/favicon.svg') && (await size(e, l[0].href)) > 0, u + ' запасная', JSON.stringify(l));
+      continue;
+    }
     is(l.length === 2 && l[0].href.endsWith('/favicon.ico') && l[1].href.endsWith('apple-touch-icon.png'), u + ' запасные', JSON.stringify(l));
     is((await size(e, l[1].href)) === 180, u + ' apple');
     const ico = 'data:image/x-icon;base64,' + fs.readFileSync(L.ROOT + new URL(l[0].href).pathname.slice(1)).toString('base64');

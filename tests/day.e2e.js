@@ -113,6 +113,7 @@ const WED = new Date(2026, 11, 16, 9, 30),
           localStorage.setItem('suite-style', st);
           localStorage.setItem('theme', th);
           localStorage.setItem('suite-day-count', JSON.stringify({ ts, files: 9, errors: 1, day: 1250, night: 340, lbx: 27, missing: 2, repeats: 3 }));
+          localStorage.setItem('suite-day-sverka', JSON.stringify({ ts, days: 31, lost: 2, n: 13 }));
           localStorage.setItem('suite-day-menu', JSON.stringify([{ from: '14.12.2026', to: '20.12.2026', week: 2, ts, whole: ['Word', 'JPEG'] }]));
         },
         [st, th, WED.getTime()],
@@ -120,10 +121,11 @@ const WED = new Date(2026, 11, 16, 9, 30),
       await p.goto(s.url + '/');
       await p.waitForTimeout(300);
       const n = `${st} ${th} ${w}: `;
-      t(n + 'обе строки на месте', (await lines(p)).length === 2, await lines(p));
+      t(n + 'три строки на месте', (await lines(p)).length === 3, await lines(p));
       t(n + 'без прокрутки вбок', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-      const go = await p.$$eval('.go', (a) => a.map((x) => Math.round(x.getBoundingClientRect().bottom)));
-      t(n + 'кнопки карточек на одной линии', w < 901 || new Set(go).size === 1, go);
+      // карточки одного ряда (верх совпадает): кнопки, заголовки и ссылки стоят на одной высоте
+      const go = await p.$$eval('.card', (a) => a.map((x) => ['', '.go', 'ul', 'h2'].map((q) => Math.round((q ? x.querySelector(q) : x).getBoundingClientRect().top)).join()));
+      t(n + 'ряды карточек ровные', new Set(go).size === new Set(go.map((x) => x.split(',')[0])).size && (w < 1181 || new Set(go).size === 1), go);
       if (process.env.SHOT) await p.screenshot({ path: `${process.env.SHOT}/day_${st}_${w}.png` });
       await c.close();
     }),

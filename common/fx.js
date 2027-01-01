@@ -1,9 +1,10 @@
 /* fx.js — картинки и лёгкие эффекты трёх стилей. Подключает его suite.js. Убери файл — сайты работают как раньше.
    У каждого стиля своё лицо, у каждого сайта своя картинка справа от заголовка:
-                 Главная            Меню                    Заявки               Проверка
-     Строгий     план трёх комнат   баранчик с размерами    жилой модуль         лист под лупой
-     Море        остров и парусники (свой берег сайта)      плавучий городок     маяк
-     Аврора      домик в горах      костёр с котелком       палатки с гирляндой  обсерватория
+                 Главная             Меню                    Заявки               Проверка         Сверка
+     Строгий     план четырёх комнат баранчик с размерами    жилой модуль         лист под лупой   штамп к двум спискам
+     Море        остров и парусники  (свой берег сайта)      плавучий городок     маяк             баржа под списками
+     Аврора      домик в горах       костёр с котелком       палатки с гирляндой  обсерватория     ели под списками
+   Сами списки «Сверки» и луч, который их сравнивает, рисует её собственный fx.js: отсюда ему приходит высота горизонта (--scene-y).
    Отклик: за мышкой едет метка на линейке / парусник / мягкий свет; нажатие кнопки — прицел / брызги / искры;
    удачное действие (SUITE.cheer) — штамп / стая чаек / падающие звёзды.
    Нагрузка: анимируются только transform и opacity; картинка вне экрана стоит; «Эффекты» в списке стилей всё выключают;
@@ -12,7 +13,7 @@
   'use strict';
   const S = window.SUITE; if (!S) return;
   const root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const site = { '/gen_menu_kerege/': 'menu', '/camp_turan/': 'camp', '/meals/': 'meals' }[Object.keys({ '/gen_menu_kerege/': 1, '/camp_turan/': 1, '/meals/': 1 }).find(p => location.pathname.startsWith(p))] || 'home';
+  const PAGES = { '/gen_menu_kerege/': 'menu', '/camp_turan/': 'camp', '/meals/': 'meals', '/sverka_report/': 'sverka' }, site = PAGES[Object.keys(PAGES).find(p => location.pathname.startsWith(p))] || 'home';
   const rnd = (a, b) => a + Math.random() * (b - a), uri = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
   const now = new Date(), hour = now.getHours() + now.getMinutes() / 60, dayPart = Math.min(1, Math.max(0, (hour - 6) / 14));   /* 0 — рассвет, 1 — закат */
   const dd = now.toLocaleDateString('ru-RU');
@@ -22,16 +23,17 @@
   const T = (x, y, t, c = 't', a = 'middle') => `<text class="${c}" x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
   const dimH = (x1, x2, y, t, i = 8) => P(`M${x1} ${y}H${x2}M${x1} ${y - 6}V${y + 6}M${x2} ${y - 6}V${y + 6}M${x1} ${y}l8-3v6zM${x2} ${y}l-8-3v6z`, 'd', i) + T((x1 + x2) / 2, y - 5, t, 'td');
   const dimV = (y1, y2, x, t, i = 9) => P(`M${x} ${y1}V${y2}M${x - 6} ${y1}h12M${x - 6} ${y2}h12M${x} ${y1}l-3 8h6zM${x} ${y2}l-3-8h6z`, 'd', i) + `<text class="td" transform="translate(${x + 13} ${(y1 + y2) / 2}) rotate(90)" text-anchor="middle">${t}</text>`;
-  const plate = (n, t) => `<g class="pl" transform="translate(24 90)">${P('M0 0H136V38H0ZM0 19H136M92 0V38', 'l f', 10)}${T(6, 13, t, 't', 'start')}${T(6, 31, dd, 't', 'start')}${T(114, 13, 'лист')}${T(114, 31, n + ' из 4')}</g>`;
+  const plate = (n, t) => `<g class="pl" transform="translate(24 90)">${P('M0 0H136V38H0ZM0 19H136M92 0V38', 'l f', 10)}${T(6, 13, t, 't', 'start')}${T(6, 31, dd, 't', 'start')}${T(114, 13, 'лист')}${T(114, 31, n + ' из 5')}</g>`;
   const man = (x, y, i) => P(`M${x} ${y - 25}a4.500 4.500 0 1 0 .1 0M${x - 6} ${y - 1}v-9q0-5 6-5t6 5v9z`, 'l f', i);
   const DRAFT = {
-    home: P('M262 24H520V128H262Z', 'b f') + P('M348 24V96M434 24V96M348 128V120M434 128V120', 'l', 2) + P('M348 96a24 24 0 0 1-24 24M434 96a24 24 0 0 1-24 24', 'l q', 4) +
-      P('M298 46v14M292 46v7a6 6 0 0 0 12 0V46M298 60v26M320 46c-7 4-7 20 0 22v18', 'l', 5) + man(376, 88, 5) + man(392, 88, 6) + man(408, 88, 7) + P('M460 44h32v44h-32zM467 56h18M467 66h18M467 76h10', 'l', 6) + P('M480 78l7 8 15-19', 'd', 9) + dimH(262, 520, 142, '3 сайта') + dimV(24, 128, 540, 'вход') + plate(1, 'Главная'),
+    home: P('M262 24H520V128H262Z', 'b f') + P('M327 24V98M391 24V98M455 24V98M327 128V120M391 128V120M455 128V120', 'l', 2) + P('M327 98a22 22 0 0 1-22 22M391 98a22 22 0 0 1-22 22M455 98a22 22 0 0 1-22 22', 'l q', 4) +
+      P('M285 46v14M279 46v7a6 6 0 0 0 12 0V46M285 60v26M306 46c-7 4-7 20 0 22v18', 'l', 5) + man(343, 88, 5) + man(359, 88, 6) + man(375, 88, 7) + P('M407 44h30v44h-30zM413 56h18M413 66h18M413 76h10', 'l', 6) + P('M424 78l7 8 14-18', 'd', 9) + P('M466 44h19v44h-19zM491 44h19v44h-19zM470 54h11M470 65h11M470 76h11M495 54h11M495 76h11', 'l', 7) + P('M495 65h11', 'd', 10) + dimH(262, 520, 142, '4 сайта') + dimV(24, 128, 540, 'вход') + plate(1, 'Главная'),
     menu: P('M282 118a92 88 0 0 1 184 0Z', 'b f') + P('M262 118H486M270 126H478M374 30V22M374 22a8 8 0 1 0-.1 0', 'b', 2) + P('M302 104a72 66 0 0 1 40-52', 'l q', 4) + P('M374 6V140M250 118H498', 'l c', 5) +
       P('M228 36v24a8 8 0 0 0 16 0V36M236 36v92M516 128V36c-12 8-14 40 0 50', 'l', 5) + dimH(282, 466, 146, '⌀ 260') + dimV(30, 118, 536, '180') + plate(2, 'Меню'),
     camp: P('M258 40H500V128H258ZM258 84H500M250 40h258l-10-12H260z', 'b f') + P([270, 312, 396, 438].map(x => `M${x} 52h28v18h-28z`).join('') + [270, 312, 438].map(x => `M${x} 96h28v18h-28z`).join('') + 'M362 52h22v32M362 84V52M358 128V94h26v34M379 112h1', 'l', 3) + P('M500 128V84l28 44M506 94v34M514 106v22', 'l', 5) +
       man(226, 128, 6) + man(210, 128, 7) + man(194, 128, 8) + dimH(258, 500, 146, 'жилой модуль') + dimV(40, 128, 544, '2 этажа') + plate(3, 'Заявки'),
-    meals: P('M300 14H410V134H300Z', 'b f') + P('M314 34h50M314 54h50M314 74h40M314 94h50M314 114h36', 'l', 3) + P('M380 34l5 5 10-11M380 54l5 5 10-11M380 94l5 5 10-11', 'l', 5) + P('M462 86L506 130L498 138L454 94Z', 'b f', 6) + P('M436 36a32 32 0 1 0 .1 0Z', 'b g', 4) + P('M421 68l11 12 21-26', 'd h', 9) + P('M318 74h32', 'd', 10) + dimV(14, 134, 284, 'A4') + plate(4, 'Проверка')
+    meals: P('M300 14H410V134H300Z', 'b f') + P('M314 34h50M314 54h50M314 74h40M314 94h50M314 114h36', 'l', 3) + P('M380 34l5 5 10-11M380 54l5 5 10-11M380 94l5 5 10-11', 'l', 5) + P('M462 86L506 130L498 138L454 94Z', 'b f', 6) + P('M436 36a32 32 0 1 0 .1 0Z', 'b g', 4) + P('M421 68l11 12 21-26', 'd h', 9) + P('M318 74h32', 'd', 10) + dimV(14, 134, 284, 'A4') + plate(4, 'Проверка'),
+    sverka: plate(5, 'Сверка')
   };
 
   /* ───────── Море: берег, лодки, маяк ───────── */
@@ -40,13 +42,14 @@
   const at = (x, y, k, cls, c) => `<g transform="translate(${x} ${y}) scale(${k})"><g class="bob ${cls}">${boat(c)}</g></g>`;
   const cabin = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${c}"/>` + Array.from({ length: Math.floor((w - 6) / 14) }, (_, i) => `<rect class="wn" x="${x + 7 + i * 14}" y="${y + 9}" width="8" height="9" rx="1"/>`).join('');
   const SEA = {
-    home: `<g transform="translate(300 8)"><path fill="var(--sa)" d="M-6 151Q60 120 120 124Q170 126 214 151Z"/>${palm}<g transform="translate(196 30) scale(-.78 .78)">${palm}</g></g>${at(168, 98, .6, '', '#f2b33d')}${at(222, 112, .44, 'b2', '#3fa36c')}${at(262, 106, .5, 'b3', '#5b8fd6')}`,
+    home: `<g transform="translate(300 8)"><path fill="var(--sa)" d="M-6 151Q60 120 120 124Q170 126 214 151Z"/>${palm}<g transform="translate(196 30) scale(-.78 .78)">${palm}</g></g>${at(140, 98, .6, '', '#f2b33d')}${at(192, 112, .44, 'b2', '#3fa36c')}${at(230, 104, .52, 'b3', '#5b8fd6')}${at(272, 113, .42, '', '#c85f9a')}`,
     menu: '',
     camp: `<g class="bob"><g class="smk" fill="var(--sl2)"><circle cx="474" cy="34" r="6"/><circle cx="486" cy="24" r="8"/><circle cx="502" cy="14" r="10"/></g><path fill="var(--co)" d="M462 40h20v30h-20z"/><path fill="var(--sl)" d="M462 47h20v7h-20z"/>
       ${cabin(300, 62, 50, 28, '#e9b44c')}${cabin(354, 62, 50, 28, '#5aa9a0')}${cabin(280, 92, 50, 28, '#5aa9a0')}${cabin(334, 92, 50, 28, 'var(--sl)')}${cabin(388, 92, 50, 28, '#e9b44c')}<path fill="var(--sl)" d="M446 66h48v54h-48z"/><path class="wn" d="M452 74h36v10h-36z"/><path class="wn" d="M456 96h8v24h-8z"/>
       <path fill="var(--ma)" d="M290 34h2v28h-2z"/><path fill="var(--co)" d="M292 34l18 6-18 6z"/><g fill="var(--ma)"><circle cx="508" cy="108" r="3.600"/><path d="M504 120v-5q0-3 4-3t4 3v5z"/><circle cx="520" cy="108" r="3.600"/><path d="M516 120v-5q0-3 4-3t4 3v5z"/></g>
       <path fill="var(--co)" d="M252 120H544q-6 30-34 44H290q-28-14-38-44z"/><path fill="var(--sl)" d="M255 128H543l-3 7H258z"/></g>${at(196, 112, .44, 'b2', '#f2b33d')}`,
-    meals: `<g class="beam"><path fill="url(#bm)" d="M452 40L120-30V110Z"/></g><path fill="var(--rk)" d="M356 166q16-34 58-38 60-6 92 38z"/><path fill="var(--sl)" d="M430 132l8-80h28l8 80z"/><path fill="var(--co)" d="M432.400 108h39.200l-1.800-18h-35.600zM436.400 70h31.200l-1.600-18h-28z"/><path fill="var(--ma)" d="M432 46h40v6h-40z"/><rect class="lm" x="441" y="28" width="22" height="18" rx="2"/><path fill="var(--co)" d="M436 28l16-15 16 15z"/><path class="wn" d="M447 114h10v18h-10z"/>${at(286, 108, .48, 'b2', '#f2b33d')}`
+    meals: `<g class="beam"><path fill="url(#bm)" d="M452 40L120-30V110Z"/></g><path fill="var(--rk)" d="M356 166q16-34 58-38 60-6 92 38z"/><path fill="var(--sl)" d="M430 132l8-80h28l8 80z"/><path fill="var(--co)" d="M432.400 108h39.200l-1.800-18h-35.600zM436.400 70h31.200l-1.600-18h-28z"/><path fill="var(--ma)" d="M432 46h40v6h-40z"/><rect class="lm" x="441" y="28" width="22" height="18" rx="2"/><path fill="var(--co)" d="M436 28l16-15 16 15z"/><path class="wn" d="M447 114h10v18h-10z"/>${at(286, 108, .48, 'b2', '#f2b33d')}`,
+    sverka: `<path fill="var(--ma)" d="M226 112h5v18h-5zM324 112h5v18h-5zM438 112h5v18h-5zM536 112h5v18h-5z"/><path fill="var(--co)" d="M196 124H560q-6 28-32 42H232q-28-14-36-42z"/><path fill="var(--sl)" d="M199 132H559l-3 7H202z"/>${at(112, 104, .52, 'b2', '#f2b33d')}`
   };
   const gull = '<svg viewBox="0 0 40 16"><path d="M2 9Q11-2 20 9Q29-2 38 9" fill="none" stroke="var(--gu)" stroke-width="2.600" stroke-linecap="round"/></svg>';
   const wave = (c, k) => uri(`<svg xmlns='http://www.w3.org/2000/svg' width='240' height='100' viewBox='0 0 240 100'><path d='M0 12q30-9 60 0t60 0 60 0 60 0V100H0z' fill='${c}'/><path d='M0 12q30-9 60 0t60 0 60 0 60 0' fill='none' stroke='${k}' stroke-width='2'/></svg>`);
@@ -60,15 +63,16 @@
     home: `${fir(300, 150, 1)}${fir(326, 152, .7)}${fir(520, 154, .95)}${fir(496, 152, .65)}<g class="smk" fill="var(--sm)"><circle cx="446" cy="66" r="5"/><circle cx="452" cy="54" r="7"/><circle cx="462" cy="40" r="9"/></g><path class="tn" d="M440 76h12v24h-12z"/><path class="wl" d="M362 104h104v42H362z"/><path class="tn" d="M350 108l64-44 64 44z"/><path class="gl" d="M376 114h20v16h-20z"/><path class="gl" style="--i:2" d="M434 114h20v16h-20z"/><path class="tn" d="M405 114h18v32h-18z"/>`,
     menu: `${fir(296, 152, .9)}${fir(516, 154, 1.050)}${fir(544, 158, .75)}<ellipse class="hz" cx="410" cy="134" rx="92" ry="34"/><path class="ln" d="M366 146L410 62L454 146M410 62v22"/><path class="tn" d="M386 90h48q2 28-24 28t-24-28z"/><path class="ln" d="M386 90q24-14 48 0"/><g class="smk" fill="var(--sm)"><circle cx="402" cy="76" r="4"/><circle cx="414" cy="64" r="6"/><circle cx="404" cy="48" r="8"/></g><g class="fl"><path fill="#ff8a3d" d="M394 146q-6-16 10-28 0 8 6 10 4-8 2-16 18 14 12 34z"/><path fill="#ffd35c" d="M402 146q-2-10 8-16 8 8 6 16z"/></g><path class="tn" d="M382 144h56v5h-56z"/><g class="spk" fill="#ffd35c"><circle cx="398" cy="120" r="1.800"/><circle cx="420" cy="114" r="1.500"/><circle cx="410" cy="104" r="1.700"/></g>`,
     camp: `${fir(270, 154, .85)}${fir(548, 160, .9)}${tent(300, 150, 74, 48, 0)}${tent(388, 148, 92, 62, 2)}${tent(486, 154, 62, 40, 4)}<path class="ln" d="M292 150V70M524 154V66M292 72Q350 104 408 84Q470 62 524 70"/><g class="lt">${[[316, 82], [342, 89], [368, 91], [394, 87], [422, 79], [450, 71], [478, 67], [504, 67]].map(([x, y], i) => `<circle style="--i:${i}" cx="${x}" cy="${y + 4}" r="3.200"/>`).join('')}</g>`,
-    meals: `<g class="cn"><path class="ln2" d="M250 66L290 104L372 14"/>${star(250, 66, 3.4)}${star(290, 104, 4)}${star(330, 60, 2.6)}${star(372, 14, 4.2)}</g>${fir(382, 150, .8)}${fir(548, 158, .95)}<path class="wl" d="M416 112h84v36h-84z"/><path class="tn" d="M414 112a44 44 0 0 1 88 0z"/><path class="gl" d="M446 112L432 77l9-5 16 40z"/><path class="tn" d="M448 100L424 60l8-5 24 40z"/><path class="gl" style="--i:3" d="M428 122h14v12h-14z"/><path class="tn" d="M464 122h16v26h-16z"/>`
+    meals: `<g class="cn"><path class="ln2" d="M250 66L290 104L372 14"/>${star(250, 66, 3.4)}${star(290, 104, 4)}${star(330, 60, 2.6)}${star(372, 14, 4.2)}</g>${fir(382, 150, .8)}${fir(548, 158, .95)}<path class="wl" d="M416 112h84v36h-84z"/><path class="tn" d="M414 112a44 44 0 0 1 88 0z"/><path class="gl" d="M446 112L432 77l9-5 16 40z"/><path class="tn" d="M448 100L424 60l8-5 24 40z"/><path class="gl" style="--i:3" d="M428 122h14v12h-14z"/><path class="tn" d="M464 122h16v26h-16z"/>`,
+    sverka: `<path class="tn" d="M226 112h5v42h-5zM324 112h5v42h-5zM438 112h5v42h-5zM536 112h5v42h-5z"/>${fir(196, 154, .8)}${fir(380, 156, .7)}${fir(552, 158, .95)}${fir(530, 160, .6)}`
   };
 
   /* ───────── оформление ───────── */
-  const Y = { home: 196, menu: 196, camp: 176, meals: 150 }[site];
+  const Y = { home: 196, menu: 196, camp: 176, meals: 150, sverka: 166 }[site];
   const CSS = `:host{display:block!important;position:relative!important;height:0!important;margin:0!important;padding:0!important;z-index:-1!important;pointer-events:none!important}
   .sc{--y:${Y}px;position:absolute;left:0;right:0;top:0;height:calc(var(--y) + 54px);overflow:hidden}
   .bare>*:not(.rl):not(.mk):not(.ss):not(.cu){visibility:hidden}
-  .m{position:absolute;top:calc(var(--y) - 150px);right:max(16px,calc((100% - ${site === 'meals' ? 1180 : 1320}px)/2 + 8px));width:560px;height:234px;transform-origin:100% 150px${site === 'menu' ? ';transform:scale(.8)' : ''}}
+  .m{position:absolute;top:calc(var(--y) - 150px);right:max(16px,calc((100% - ${{ meals: 1180, sverka: 1288 }[site] || 1320}px)/2 + 8px));width:560px;height:234px;transform-origin:100% 150px${site === 'menu' ? ';transform:scale(.8)' : ''}}
   .m svg{width:100%;height:100%;overflow:visible;display:block}.bob,.smk circle,.fl path,.spk circle{transform-box:fill-box}
   @media(max-width:1100px){.m{transform:scale(.8)}}@media(max-width:900px){.m{transform:scale(.66)}}@media(max-width:1180px){.sun,.pl{display:none}}@media(max-width:760px){.sc{display:none}}@media print{:host{display:none!important}}
   .still *,.off *,.still *::before,.off *::before{animation-play-state:paused!important}
@@ -185,18 +189,20 @@
 
   const start = () => {
     const main = document.querySelector('main'); if (!main || document.querySelector('suite-scene')) return;
-    main.before(scene); document.body.append(spark); paint();
+    const box = site === 'sverka' && document.querySelector('.hero') || main;      /* у «Сверки» заголовок стоит в шапке над main */
+    box.before(scene); document.body.append(spark); paint();
     document.addEventListener('suite:change', paint); calm.addEventListener('change', () => { drawn = ''; paint(); });
     /* горизонт картинки — сразу под текстом заголовка, поэтому вода и горы не заходят под буквы;
        на вкладках без заголовка (карточки с самого верха) картинки нет */
-    const head = () => site === 'meals' ? [...main.querySelectorAll('.pagehead')].find(e => e.offsetParent) : main.querySelector(site === 'home' ? '.lead' : 'h1+.muted');
+    const head = () => site === 'meals' ? [...main.querySelectorAll('.pagehead')].find(e => e.offsetParent) : box.querySelector({ home: '.lead', sverka: 'h1+p' }[site] || 'h1+.muted');
     const place = () => {
       const h = head(); sc.classList.toggle('bare', !h); if (!h) { sc.style.top = ''; return; }
-      const m0 = main.getBoundingClientRect().top, top = site === 'meals' ? Math.max(0, h.getBoundingClientRect().top - m0 - 24) : 0, end = (site === 'meals' ? h.lastElementChild : h).getBoundingClientRect().bottom - m0 - top;
-      sc.style.top = top + 'px'; sc.style.setProperty('--y', Math.round(Math.max(site === 'meals' ? 132 : 150, end + 16)) + 'px');
+      const m0 = box.getBoundingClientRect().top, top = site === 'meals' ? Math.max(0, h.getBoundingClientRect().top - m0 - 24) : 0, end = (site === 'meals' ? h.lastElementChild : h).getBoundingClientRect().bottom - m0 - top;
+      const y = Math.round(Math.max(site === 'meals' ? 132 : 150, end + 16)) + 'px';
+      sc.style.top = top + 'px'; sc.style.setProperty('--y', y); root.style.setProperty('--scene-y', y);
     };
     if (site !== 'menu') {
-      place(); if (window.ResizeObserver) new ResizeObserver(place).observe(main);
+      place(); if (window.ResizeObserver) new ResizeObserver(place).observe(box);
       const seen = new MutationObserver(place); [...main.children].forEach(e => seen.observe(e, { attributes: true, attributeFilter: ['class'] }));
       document.addEventListener('suite:change', () => requestAnimationFrame(place)); if (document.fonts) document.fonts.ready.then(place);
     }

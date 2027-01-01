@@ -1,4 +1,4 @@
-/* suite.js — общая шапка и три стиля для «Главной» и трёх сайтов: меню, заявки, проверка.
+/* suite.js — общая шапка и три стиля для «Главной» и четырёх сайтов: меню, заявки, проверка, сверка Report.
    Подключается в <head> каждого сайта строкой <script src="/common/suite.js"></script> (раньше стилей и других скриптов),
    а в начале <body> стоит <suite-bar></suite-bar> — на этом месте появляется шапка.
    Если файл не загрузился, класса suite у <html> нет, и сайт открывается в своём прежнем виде.
@@ -8,6 +8,7 @@
      theme       — light | dark (этим ключом уже пользовались меню и проверка)
      site-theme  — то же самое для сайта заявок
      suite-fx    — off, если эффекты выключены кнопкой в списке стилей
+   Шрифты стилей лежат у нас, в common/fonts: в Google за ними никто не ходит.
    Иконка вкладки тоже меняется вместе со стилем: icon(), картинки в common/icons.
    Картинки и эффекты стилей лежат отдельно, в fx.js. Он грузится после страницы: без него сайты работают так же.
    Цвета стилей — переменные --s-*; каждый сайт раскладывает их по своим переменным в своём файле suite.css. */
@@ -17,12 +18,13 @@
     { path: '/', name: 'Главная', short: 'Главная', icon: '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4Z"/>' },
     { path: '/gen_menu_kerege/', name: 'Генерация Меню', short: 'Меню', tab: 'menu', icon: '<path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-3 2-3 8 0 9v9"/>' },
     { path: '/camp_turan/', name: 'Подсчёт заявок на питание', short: 'Заявки', tab: 'count', icon: '<circle cx="9" cy="8" r="3.400"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M16 5a3.400 3.400 0 0 1 0 6.400M18 15c2 1 3 2.600 3 5"/>' },
-    { path: '/meals/', name: 'Проверка отчётов по питанию', short: 'Проверка', tab: 'check', icon: '<path d="M6 3h9l4 4v14H6Z"/><path d="m9 13 2.500 2.500L16 11"/>' }
+    { path: '/meals/', name: 'Проверка отчётов по питанию', short: 'Проверка', tab: 'check', icon: '<path d="M6 3h9l4 4v14H6Z"/><path d="m9 13 2.500 2.500L16 11"/>' },
+    { path: '/sverka_report/', name: 'Сверка Report', short: 'Сверка', tab: 'sverka', icon: '<path d="M12 20H5V4h12v6M8.500 8h5M8.500 12H11"/><circle cx="15.500" cy="15.500" r="3.500"/><path d="m18.200 18.200 2.800 2.800"/>' }
   ];
   const STYLES = [
-    { id: 'strict', name: 'Строгий', note: 'Чертёж: сетка, линейка и штамп', sw: ['#ffffff', '#1b55b0', '#14233a'], font: 'IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600' },
-    { id: 'sea', name: 'Море', note: 'Волны, чайки и кораблик', sw: ['#e6f4f3', '#13676e', '#e2c58f'], font: 'Manrope:wght@400;500;600;700;800&family=Lora:wght@600;700' },
-    { id: 'aurora', name: 'Аврора', note: 'Северное сияние и звёзды', sw: ['#e9e4ff', '#7c3aed', '#0891b2'], font: 'Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800' }
+    { id: 'strict', name: 'Строгий', note: 'Чертёж: сетка, линейка и штамп', sw: ['#ffffff', '#1b55b0', '#14233a'] },
+    { id: 'sea', name: 'Море', note: 'Волны, чайки и кораблик', sw: ['#e6f4f3', '#13676e', '#e2c58f'] },
+    { id: 'aurora', name: 'Аврора', note: 'Северное сияние и звёзды', sw: ['#e9e4ff', '#7c3aed', '#0891b2'] }
   ];
   const root = document.documentElement;
   const mem = {
@@ -76,19 +78,20 @@
 `;
   (document.head || root).appendChild(css);
 
+  const DIR = new URL('.', document.currentScript.src).href;   /* папка common */
   function font(style) {   /* шрифт грузится только для выбранного стиля */
     const id = 'suite-font-' + style;
     if (document.getElementById(id)) return;
     const l = document.createElement('link');
     l.id = id; l.rel = 'stylesheet';
-    l.href = 'https://fonts.googleapis.com/css2?family=' + STYLES.find(x => x.id === style).font + '&display=swap';
+    l.href = `${DIR}fonts/${style}.css`;
     (document.head || root).appendChild(l);
   }
 
   /* ---------- иконка вкладки: своя у каждого сайта и у каждого стиля ----------
      Картинки лежат в common/icons: сайт-стиль-размер.png. На «Главной» это домик в цвете стиля.
      Иконка, записанная в самой странице, остаётся запасной: она видна, только если этот файл не загрузился. */
-  const HERE = SITES.slice(1).find(s => location.pathname.startsWith(s.path)) || SITES[0], BASE = new URL('icons/', document.currentScript.src).href, HOUSE = { strict: '#1d5fd0', sea: '#13676e', aurora: '#6d3be0' };
+  const HERE = SITES.slice(1).find(s => location.pathname.startsWith(s.path)) || SITES[0], BASE = DIR + 'icons/', HOUSE = { strict: '#1d5fd0', sea: '#13676e', aurora: '#6d3be0' };
   let shown = '';
   function icon(style) {
     if (shown === style) return; shown = style;
@@ -152,8 +155,8 @@
   .pop .sw{display:flex;flex:none;width:46px;height:34px;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px rgba(127,127,127,.4)}.pop .sw i{flex:1}
   .pop b{display:block;font-weight:600}.pop small{display:block;font-size:13px;color:var(--s-mu);font-weight:400}.pop .ok{margin-left:auto;color:var(--s-acc);visibility:hidden}.pop [aria-checked=true] .ok{visibility:visible}
   .pop .fx{margin-top:6px;border-top:1px solid var(--s-bd);border-radius:0;padding-top:12px}.sl{margin-left:auto;flex:none;width:42px;height:24px;border-radius:12px;background:var(--s-bd2);position:relative;transition:background .2s}.sl::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}.fx[aria-checked=true] .sl{background:var(--s-solid)}.fx[aria-checked=true] .sl::after{transform:translateX(18px)}
-  @media(max-width:1100px){a .f{display:none}a .s{display:inline}}
-  @media(max-width:700px){.in{flex-wrap:wrap;padding:8px 12px}nav{order:2;flex:1 0 100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}a{flex-direction:column;gap:2px;justify-content:center;padding:5px 0;min-height:54px;font-size:13px}.ctl{margin-left:auto;width:100%}.ctl>button:first-child{flex:1}.pop{left:0;right:auto;width:min(320px,100%)}}
+  @media(max-width:1260px){a .f{display:none}a .s{display:inline}}
+  @media(max-width:800px){.in{flex-wrap:wrap;padding:8px 12px}nav{order:2;flex:1 0 100%;display:grid;grid-template-columns:repeat(${SITES.length},minmax(0,1fr))}a{flex-direction:column;gap:2px;justify-content:center;padding:5px 0;min-height:54px;font-size:13px}.ctl{margin-left:auto;width:100%}.ctl>button:first-child{flex:1}.pop{left:0;right:auto;width:min(320px,100%)}}
   </style><div class="bar"><div class="in"><nav aria-label="Сайты">${SITES.map(s => `<a href="${s.path}" title="${s.name}">${svg(s.icon)}<span class="f">${s.name}</span><span class="s">${s.short}</span></a>`).join('')}</nav>
   <div class="ctl"><button type="button" class="st" aria-haspopup="true" aria-expanded="false" title="Стиль для всех сайтов"><span class="dot"></span><span class="nm"></span>${svg('<path d="m7 10 5 5 5-5"/>')}</button><button type="button" class="th"></button>
   <div class="pop" role="radiogroup" aria-label="Стиль" hidden><p>Стиль меняется сразу на всех сайтах и запоминается.</p>${STYLES.map(s => `<button type="button" role="radio" data-s="${s.id}"><span class="sw">${s.sw.map(c => `<i style="background:${c}"></i>`).join('')}</span><span><b>${s.name}</b><small>${s.note}</small></span><span class="ok">${svg('<path d="m5 12.500 4.500 4.500L19 7.500"/>')}</span></button>`).join('')}<button type="button" class="fx" role="switch"><span><b>Эффекты</b><small>Картинка, движение и отклик на нажатия</small></span><i class="sl"></i></button></div></div></div></div>`;
@@ -186,6 +189,6 @@
   if (!customElements.get('suite-bar')) customElements.define('suite-bar', SuiteBar);
 
   const fx = document.createElement('script');
-  fx.src = new URL('fx.js?v=1', document.currentScript.src).href; fx.async = true;
+  fx.src = new URL('fx.js?v=2', document.currentScript.src).href; fx.async = true;
   (document.head || root).appendChild(fx);
 })();

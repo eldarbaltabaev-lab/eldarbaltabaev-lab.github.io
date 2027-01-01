@@ -5,15 +5,18 @@ main{max-width:1320px;margin:auto;padding:clamp(24px,3.4vw,42px) 24px 56px}
 h1{font:700 clamp(30px,4vw,42px)/1.08 var(--s-fh,inherit);margin:0}
 .lead{color:var(--s-mu,#5A6A80);font-size:17px;margin:8px 0 0;max-width:560px}.hello{margin:0 0 6px;font-weight:600;color:var(--s-acc,#1D5FD0)}
 @media(min-width:761px){.suite .cards{margin-top:52px}}
-.cards{margin-top:26px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+/* четыре карточки в ряд; на экране поуже две и две, на телефоне одна под другой.
+   Строки у соседних карточек общие (subgrid), поэтому заголовки, ссылки и кнопки стоят на одной высоте */
+.cards{margin-top:26px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 20px}
 .card{display:flex;flex-direction:column;background:var(--s-pp,#fff);border:1px solid var(--s-bd,#D8DFEA);border-radius:var(--s-r,8px);overflow:hidden;box-shadow:var(--s-sh,none);transition:box-shadow .2s,border-color .2s}
 .card:hover{border-color:var(--s-acc,#1D5FD0);box-shadow:var(--s-sh2,none)}
-.card>*{margin-inline:22px}
+.card>*{margin-inline:20px}
+@supports(grid-template-rows:subgrid){.card{display:grid;grid-row:span 6;grid-template-rows:subgrid;row-gap:0;align-content:start}.card>.pic{grid-row:1}.card>h2{grid-row:2}.card>p{grid-row:3}.card>.st{grid-row:4}.card>ul{grid-row:5;align-self:end}.card>.go{grid-row:6}}
 a{color:inherit;text-decoration:none}a:focus-visible{outline:3px solid var(--s-acc,#1D5FD0);outline-offset:2px}
 .pic{display:block;height:160px;margin:0 0 20px;background:var(--s-soft,#E8F0FD);color:var(--s-acc,#1D5FD0)}
 .pic svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .pic .p{fill:var(--s-pp,#fff)}.pic .s{fill:currentColor;stroke:none}.pic .t{stroke:var(--s-pp,#fff);stroke-width:4}
-h2{font:700 23px/1.2 var(--s-fh,inherit);margin-block:0 8px}
+h2{font:700 21px/1.25 var(--s-fh,inherit);margin-block:0 8px}
 .card p{margin-block:0 14px;color:var(--s-mu,#5A6A80)}
 ul{list-style:none;padding:0;margin-block:auto 18px}
 li a{display:flex;justify-content:space-between;align-items:center;min-height:46px;border-top:1px solid var(--s-bd,#D8DFEA);font-weight:500}
@@ -23,7 +26,8 @@ li a::after{content:"→";color:var(--s-mu,#5A6A80)}li a:hover,li a:hover::after
 /* наведение: картинка карточки оживает */
 .pic svg *{transition:transform .35s cubic-bezier(.3,1.4,.5,1);transform-box:fill-box;transform-origin:50% 100%}
 .card:hover .pic svg>:nth-child(1){transform:rotate(-3deg)}.card:hover .pic svg>:nth-child(2){transform:rotate(3deg)}.card:hover .pic svg>:nth-child(n+3){transform:translateY(-5px)}
-@media(max-width:900px){.cards{grid-template-columns:minmax(0,1fr)}main{padding-inline:16px}.pic{height:140px}}
+@media(max-width:1180px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.cards{grid-template-columns:minmax(0,1fr)}main{padding-inline:16px}.pic{height:140px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* состояние дня (day.js): точка и строка под описанием */
 .card .st{position:relative;padding-left:20px;font-size:15px;line-height:1.45;color:var(--s-ink,#1A2433)}
